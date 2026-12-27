@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+.env
+data/isco08.json
+outbox/
+sent/
+*.part
+.DS_Store

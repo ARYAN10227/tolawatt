@@ -1,0 +1,210 @@
+{
+ "dev": [
+  {
+   "id": "d01",
+   "answer": "I pedal people from the bus stand to the market on a three-wheeled cycle. The cycle is hired by the day.",
+   "ilo_title": "Cycle rickshaw driver",
+   "code": "9331"
+  },
+  {
+   "id": "d02",
+   "answer": "We keep eleven buffaloes. I feed them and sell the milk to the collection van every morning.",
+   "ilo_title": "Dairy farmer",
+   "code": "6121"
+  },
+  {
+   "id": "d03",
+   "answer": "People come to me when they need cash for a wedding. They leave gold with me and pay interest each month.",
+   "ilo_title": "Money-lender",
+   "code": "4213"
+  },
+  {
+   "id": "d04",
+   "answer": "When a baby is coming, the women in this village call me to the house. My mother taught me, I have no certificate.",
+   "ilo_title": "Traditional midwife",
+   "code": "3222"
+  },
+  {
+   "id": "d05",
+   "answer": "I sit by the highway and fix punctures. Trucks, scooters, anything with a tube.",
+   "ilo_title": "Tyre repairer",
+   "code": "8141"
+  },
+  {
+   "id": "d06",
+   "answer": "I have a cart near the school. I fry samosas on it and sell them hot.",
+   "ilo_title": "Street food vendor",
+   "code": "5212"
+  },
+  {
+   "id": "d07",
+   "answer": "I make water pots and lamps from clay on a wheel, and my son fires them.",
+   "ilo_title": "Potter",
+   "code": "7314"
+  },
+  {
+   "id": "d08",
+   "answer": "I walk house to house and note down how many units of electricity each one has used.",
+   "ilo_title": "Meter reader",
+   "code": "9623"
+  },
+  {
+   "id": "d09",
+   "answer": "The contractor sends us into the forest with saws and we bring down the marked sal trees.",
+   "ilo_title": "Tree feller",
+   "code": "6210"
+  },
+  {
+   "id": "d10",
+   "answer": "I sit with a headset in Ranchi and ring people all day to sell them credit cards.",
+   "ilo_title": "Call centre salesperson",
+   "code": "5244"
+  }
+ ],
+ "held_out": [
+  {
+   "id": "h01",
+   "answer": "At planting time I bend in the flooded fields putting in paddy seedlings for the landowner, for daily wages.",
+   "ilo_title": "Rice farm labourer",
+   "code": "9211"
+  },
+  {
+   "id": "h02",
+   "answer": "I run an auto between the railway station and the town, six passengers at a time.",
+   "ilo_title": "Driver (motorized rickshaw)",
+   "code": "8321"
+  },
+  {
+   "id": "h03",
+   "answer": "At the brick works I look after the fire. I feed the coal and decide when the bricks are baked.",
+   "ilo_title": "Brick kiln operator",
+   "code": "8181"
+  },
+  {
+   "id": "h04",
+   "answer": "I go around the village telling mothers about vaccination and take pregnant women to the hospital.",
+   "ilo_title": "Village health worker",
+   "code": "3253"
+  },
+  {
+   "id": "h05",
+   "answer": "I have a small shed where I fix cycles. Chains, brakes, bent wheels.",
+   "ilo_title": "Bicycle repairer",
+   "code": "7234"
+  },
+  {
+   "id": "h06",
+   "answer": "I carry cans of water from the hand pump to houses and tea stalls and they pay me per can.",
+   "ilo_title": "Water collector",
+   "code": "9624"
+  },
+  {
+   "id": "h07",
+   "answer": "I make nose pins and bangles out of gold that customers bring me.",
+   "ilo_title": "Goldsmith",
+   "code": "7313"
+  },
+  {
+   "id": "h08",
+   "answer": "I split bamboo and weave it into baskets and winnowing trays for the weekly market.",
+   "ilo_title": "Basket maker",
+   "code": "7317"
+  },
+  {
+   "id": "h09",
+   "answer": "I wash dishes and mop floors in four homes every morning.",
+   "ilo_title": "Domestic cleaner",
+   "code": "9111"
+  },
+  {
+   "id": "h10",
+   "answer": "I stay at the cold storage all night with a torch and a stick so nobody steals.",
+   "ilo_title": "Watchman/woman",
+   "code": "5414"
+  },
+  {
+   "id": "h11",
+   "answer": "I have two sheds with a thousand birds each and I sell them when they reach two kilos.",
+   "ilo_title": "Poultry farmer",
+   "code": "6122"
+  },
+  {
+   "id": "h12",
+   "answer": "I sit under the banyan tree and stitch torn sandals and put new soles on.",
+   "ilo_title": "Cobbler",
+   "code": "7536"
+  },
+  {
+   "id": "h13",
+   "answer": "I teach all subjects to classes one to five at the government school here.",
+   "ilo_title": "Primary school teacher",
+   "code": "2341"
+  },
+  {
+   "id": "h14",
+   "answer": "At the stone pit I break big rocks with a hammer and load the pieces on the truck.",
+   "ilo_title": "Quarry labourer",
+   "code": "9311"
+  },
+  {
+   "id": "h15",
+   "answer": "I have a licence and I plough other people's fields with the owner's Mahindra.",
+   "ilo_title": "Tractor driver",
+   "code": "8341"
+  },
+  {
+   "id": "h16",
+   "answer": "I read horoscopes and tell families which date is good for a marriage.",
+   "ilo_title": "Astrologer",
+   "code": "5161"
+  },
+  {
+   "id": "h17",
+   "answer": "I climb the poles and join the wires when a storm brings the supply down.",
+   "ilo_title": "Electric power line worker",
+   "code": "7413"
+  },
+  {
+   "id": "h18",
+   "answer": "I collect clothes from houses, beat them clean at the river and iron them with coal.",
+   "ilo_title": "Hand launderer",
+   "code": "9121"
+  },
+  {
+   "id": "h19",
+   "answer": "Women give me cloth and I cut and stitch blouses to their size on my machine.",
+   "ilo_title": "Tailor",
+   "code": "7531"
+  },
+  {
+   "id": "h20",
+   "answer": "I ride in the Ranchi to Daltonganj coach, give out the tickets and shout the stops.",
+   "ilo_title": "Bus conductor",
+   "code": "5112"
+  },
+  {
+   "id": "h21",
+   "answer": "I walk to the forest before sunrise and bring back a head-load of sticks to sell in town.",
+   "ilo_title": "Firewood collector",
+   "code": "9624"
+  },
+  {
+   "id": "h22",
+   "answer": "I travel to villages with an ice box and give injections to cows and goats against foot-and-mouth.",
+   "ilo_title": "Veterinary vaccinator",
+   "code": "3240"
+  },
+  {
+   "id": "h23",
+   "answer": "I throw a net in the pond in the evening. What I catch, my family eats. We do not sell it.",
+   "ilo_title": "Subsistence fisher",
+   "code": "6340"
+  },
+  {
+   "id": "h24",
+   "answer": "I own the small store at the corner. Soap, biscuits, rice, recharge coupons.",
+   "ilo_title": "Shopkeeper",
+   "code": "5221"
+  }
+ ]
+}
