@@ -9,6 +9,7 @@ from dataclasses import dataclass
 
 import mlx.core as mx
 import sentry_sdk
+import sentry_sdk.traces
 from mlx_lm import load, stream_generate
 from mlx_lm.models.cache import can_trim_prompt_cache, make_prompt_cache, trim_prompt_cache
 from mlx_lm.sample_utils import make_sampler
@@ -190,6 +191,7 @@ def code_person(brain, book, person, setup, seed=7, run_id="local"):
     messages = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": person["answer"]}]
     common = {"gen_ai.agent.name": AGENT, "setup": setup.name, "person": person["id"], "run_id": run_id}
     with sentry_sdk.new_scope() as scope:
+        sentry_sdk.traces.new_trace()  # parent_span=None starts a new root but keeps the old trace id
         scope.set_attribute("gen_ai.conversation.id", f"{run_id}-{setup.name}-{person['id']}")
         with sentry_sdk.start_span(name=f"invoke_agent {AGENT}", parent_span=None, attributes={
                 **common, "sentry.op": "gen_ai.invoke_agent", "gen_ai.operation.name": "invoke_agent",

@@ -51,6 +51,7 @@ def main():
                       f"{r['calls']} calls {r['tokens_in']:6} in {r['tokens_out']:5} out {r['seconds']:6.1f}s "
                       f"{r['mwh']:6.1f} mWh (read {r['reading_mwh']:.1f}, write {r['writing_mwh']:.1f})", flush=True)
     sentry_sdk.flush(timeout=10)
+    time.sleep(2)  # the SDK's own thread may still be writing the last spans; exiting now loses them
     print("saved", out)
 
 
