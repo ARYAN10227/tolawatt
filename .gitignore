@@ -6,3 +6,4 @@ outbox/
 sent/
 *.part
 .DS_Store
+dsn.txt

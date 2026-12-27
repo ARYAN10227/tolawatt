@@ -64,7 +64,7 @@ class Parts(unittest.TestCase):
         self.assertAlmostEqual(used.mwh, 1.0)
 
     def test_outbox_points_envelopes_at_the_real_project(self):
-        raw = b'{"trace":{"public_key":"0123456789abcdef0123456789abcdef"}}\n'
+        raw = b'{"sent_at":"2020-01-01T00:00:00Z","trace":{"public_key":"0123456789abcdef0123456789abcdef"}}\n'
         with mock.patch("urllib3.PoolManager") as pool:
             pool.return_value.request.return_value.status = 200
             outbox.send(raw, "https://aaaabbbbccccddddaaaabbbbccccdddd@o1.ingest.sentry.io/42")
@@ -72,6 +72,7 @@ class Parts(unittest.TestCase):
         self.assertIn("o1.ingest.sentry.io/api/42/envelope", args[1])
         self.assertIn(b"aaaabbbb", kw["body"])
         self.assertNotIn(b"01234567", kw["body"])
+        self.assertNotIn(b"2020-01-01", kw["body"])  # or Sentry would move the spans by years
 
 
 if __name__ == "__main__":

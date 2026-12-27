@@ -2,10 +2,12 @@
 
     python outbox.py            # needs SENTRY_DSN in the environment or in .env
 """
+import json
 import os
 import pathlib
 import sys
 import time
+from datetime import datetime, timezone
 
 import sentry_sdk
 from sentry_sdk.transport import Transport
@@ -41,6 +43,12 @@ def send(raw, target):
     from sentry_sdk.utils import Dsn
     real, fake = Dsn(target), Dsn(OFFLINE_DSN)
     raw = raw.replace(fake.public_key.encode(), real.public_key.encode()).replace(OFFLINE_DSN.encode(), target.encode())
+    # Sentry compares sent_at with its own clock and shifts the spans by the difference.
+    # A trace stored for hours must therefore say it is being sent now.
+    head, _, rest = raw.partition(b"\n")
+    head = json.loads(head)
+    head["sent_at"] = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+    raw = json.dumps(head).encode() + b"\n" + rest
     auth = real.to_auth(f"sentry.python/{sentry_sdk.VERSION}")
     return urllib3.PoolManager().request("POST", auth.get_api_url(), body=raw, headers={
         "Content-Type": "application/x-sentry-envelope", "X-Sentry-Auth": auth.to_header()}).status
