@@ -8,6 +8,16 @@ from collections import Counter
 DATA = pathlib.Path(__file__).parent / "data" / "isco08.json"
 STOP = set("a an and are as at be by for from i in into is it me my of on or our that the their them they this to up we who with you do does etc not other".split())
 
+# The ILO writes British English. The model often does not.
+BRITISH = {"tire": "tyre", "tires": "tyres", "labor": "labour", "laborer": "labourer", "laborers": "labourers",
+           "jewelry": "jewellery", "jeweler": "jeweller", "jewelers": "jewellers", "plow": "plough", "plowing": "ploughing",
+           "plowman": "ploughman", "molder": "moulder", "mold": "mould", "molding": "moulding", "fiber": "fibre",
+           "center": "centre", "color": "colour", "counselor": "counsellor", "program": "programme"}
+
+
+def british(text):
+    return re.sub(r"[A-Za-z]+", lambda m: BRITISH.get(m.group().lower(), m.group()), text)
+
 
 def words(text):
     out = []

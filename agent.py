@@ -13,12 +13,13 @@ from mlx_lm import load, stream_generate
 from mlx_lm.models.cache import can_trim_prompt_cache, make_prompt_cache, trim_prompt_cache
 from mlx_lm.sample_utils import make_sampler
 
-from codes import CodeBook, full, short
+from codes import CodeBook, british, full, short
 from meter import Meter
 
 MODEL = "mlx-community/Qwen3-4B-4bit"
 AGENT = "Occupation Coder"
 MAX_CALLS, MAX_TOKENS = 8, 1500
+LIMIT_MWH = 40.0  # with guard: past this, leave the person for the office
 
 SYSTEM = """You code occupations for a household survey. The villager describes their work in everyday words.
 Find the one 4-digit ISCO-08 unit group that fits, then call save_answer with it.
@@ -49,6 +50,7 @@ class Setup:
     think: str = "always"         # Qwen3 writes its reasoning: "always", "first" call only, or "never"
     keep_cache: bool = False      # keep what the model has already read between calls
     named: bool = False           # the search tool asks for the name of the job
+    guard: bool = False           # both spellings, useful refusals, and a battery limit per person
 
     def thinks(self, step):
         return self.think == "always" or (self.think == "first" and step == 0)
@@ -65,8 +67,8 @@ SETUPS = {s.name: s for s in (
     Setup("cache", keep_cache=True),
     Setup("all", short_results=True, think="never", keep_cache=True),
     # added after reading the traces of the first dev run
-    Setup("once", short_results=True, think="first", keep_cache=True),
-    Setup("name", short_results=True, think="never", keep_cache=True, named=True))}
+    Setup("once", short_results=True, think="first", keep_cache=True, guard=True),
+    Setup("name", short_results=True, think="never", keep_cache=True, named=True, guard=True))}
 
 
 def parse_call(text):
@@ -143,12 +145,22 @@ class Reply:
 
 class Tools:
     def __init__(self, book, setup):
-        self.book, self.setup, self.shown, self.saved = book, setup, set(), None
+        self.book, self.setup, self.shown, self.saved, self.tried = book, setup, set(), None, set()
+
+    def choices(self):
+        seen = "; ".join(f"{c} {self.book.by_code[c]['title']}" for c in sorted(self.shown))
+        return f"Save one of these if it fits: {seen}. If none fits, search for another name of this job."
 
     def run(self, name, args):
         """Returns (text for the model, error or None)."""
+        if self.setup.guard:
+            this = (name, json.dumps(args, sort_keys=True))
+            if this in self.tried:
+                return "You already did exactly this. " + self.choices(), "Repeated"
+            self.tried.add(this)
         if name == "search_codes":
-            hits = self.book.search(str(args.get("query", "")))
+            query = str(args.get("query", ""))
+            hits = self.book.search(british(query) if self.setup.guard else query)
             self.shown.update(h["code"] for h in hits)
             show = short if self.setup.short_results else full
             return ("\n\n".join(show(h) for h in hits), None) if hits else ("No match. Try other job words.", "NoMatch")
@@ -160,6 +172,8 @@ class Tools:
             return full(self.book.by_code[code]), None
         if name == "save_answer":
             if code not in self.shown:
+                if self.setup.guard:
+                    return f"{code!r} is not a code from the book. " + self.choices(), "UnseenCode"
                 return f"{code!r} was never shown by a tool. Search first.", "UnseenCode"
             self.saved = code
             return "saved", None
@@ -181,7 +195,11 @@ def code_person(brain, book, person, setup, seed=7, run_id="local"):
                 **common, "sentry.op": "gen_ai.invoke_agent", "gen_ai.operation.name": "invoke_agent",
                 "gen_ai.request.model": MODEL, "gen_ai.input.messages": message("user", person["answer"])}) as root:
             begin = brain.meter.read()
+            stopped = None
             for step in range(MAX_CALLS):
+                if setup.guard and (brain.meter.read() - begin).mwh > LIMIT_MWH:
+                    stopped = "battery limit"
+                    break
                 with sentry_sdk.start_span(name=f"chat {MODEL}", attributes={
                         **common, "sentry.op": "gen_ai.chat", "gen_ai.operation.name": "chat",
                         "gen_ai.provider.name": "mlx", "gen_ai.request.model": MODEL, "step": step, "reasoning": setup.thinks(step),
@@ -222,13 +240,13 @@ def code_person(brain, book, person, setup, seed=7, run_id="local"):
             record = {
                 "person": person["id"], "setup": setup.name, "seed": seed, "run_id": run_id,
                 "saved": tools.saved, "expected": person["code"], "right": tools.saved == person["code"],
-                "calls": len(calls), "tool_errors": tool_errors, "seconds": total.seconds, "mwh": total.mwh,
+                "calls": len(calls), "tool_errors": tool_errors, "stopped": stopped, "seconds": total.seconds, "mwh": total.mwh,
                 "reading_mwh": sum(c.reading.mwh for c in calls), "writing_mwh": sum(c.writing.mwh for c in calls),
                 "tokens_in": sum(c.tokens_in for c in calls), "tokens_kept": sum(c.tokens_kept for c in calls),
                 "tokens_out": sum(c.tokens_out for c in calls), "trace_id": root.trace_id}
             root.set_attributes({
                 "gen_ai.output.messages": message("assistant", tools.saved or "no code saved"),
-                "answer.saved": tools.saved or "none", "answer.expected": person["code"], "answer.right": record["right"],
+                "answer.saved": tools.saved or "none", "answer.expected": person["code"], "answer.right": record["right"], "stopped": stopped or "no",
                 "energy.mwh": total.mwh, "energy.reading_mwh": record["reading_mwh"],
                 "energy.writing_mwh": record["writing_mwh"]})
     return record

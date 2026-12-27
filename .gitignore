@@ -7,3 +7,4 @@ sent/
 *.part
 .DS_Store
 dsn.txt
+demo/replay.html

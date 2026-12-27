@@ -41,6 +41,22 @@ class ToolRules(unittest.TestCase):
         self.assertIsNone(t.run("save_answer", {"code": "9331"})[1])
         self.assertEqual(t.saved, "9331")
 
+    def test_guard_finds_the_tyre_repairer_in_either_spelling(self):
+        plain, guarded = Tools(BOOK, SETUPS["v1"]), Tools(BOOK, SETUPS["once"])
+        plain.run("search_codes", {"query": "tire repair"})
+        guarded.run("search_codes", {"query": "tire repair"})
+        self.assertNotIn("8141", plain.shown)
+        self.assertIn("8141", guarded.shown)
+
+    def test_guard_says_what_can_be_saved(self):
+        t = Tools(BOOK, SETUPS["once"])
+        t.run("read_code", {"code": "9331"})
+        text, error = t.run("save_answer", {"code": "55.00"})
+        self.assertEqual(error, "UnseenCode")
+        self.assertIn("9331 Hand and Pedal Vehicle Drivers", text)
+        self.assertEqual(t.run("save_answer", {"code": "55.00"})[1], "Repeated")
+        self.assertIsNone(t.saved)
+
     def test_errors_are_reported(self):
         t = Tools(BOOK, SETUPS["v1"])
         self.assertEqual(t.run("read_code", {"code": "0000"})[1], "UnknownCode")
