@@ -35,21 +35,38 @@ TOOLS = [tool("search_codes", "Search the ISCO-08 code book. Returns the five cl
          tool("read_code", "Read the full entry of one unit group.", "code", "4-digit code"),
          tool("save_answer", "Save the final code for this person. Ends the task.", "code", "4-digit code")]
 
+# The same tools, but search asks for the name of the job. Without this the model, when it does
+# not reason first, searches for the villager's own words ("wedding, gold, interest").
+NAMED = [tool("search_codes", "Search the ISCO-08 code book. Returns the five closest unit groups.", "query",
+              "What this job is called in English: two or three occupation names, such as 'fishmonger, fish seller'. "
+              "Never the person's own words."), *TOOLS[1:]]
+
 
 @dataclass(frozen=True)
 class Setup:
     name: str
     short_results: bool = False   # search returns one line per group, not the whole entry
-    think: bool = True            # Qwen3 writes its reasoning before it acts
+    think: str = "always"         # Qwen3 writes its reasoning: "always", "first" call only, or "never"
     keep_cache: bool = False      # keep what the model has already read between calls
+    named: bool = False           # the search tool asks for the name of the job
+
+    def thinks(self, step):
+        return self.think == "always" or (self.think == "first" and step == 0)
+
+    @property
+    def tools(self):
+        return NAMED if self.named else TOOLS
 
 
 SETUPS = {s.name: s for s in (
     Setup("v1"),
     Setup("short", short_results=True),
-    Setup("nothink", think=False),
+    Setup("nothink", think="never"),
     Setup("cache", keep_cache=True),
-    Setup("all", short_results=True, think=False, keep_cache=True))}
+    Setup("all", short_results=True, think="never", keep_cache=True),
+    # added after reading the traces of the first dev run
+    Setup("once", short_results=True, think="first", keep_cache=True),
+    Setup("name", short_results=True, think="never", keep_cache=True, named=True))}
 
 
 def parse_call(text):
@@ -85,9 +102,10 @@ class Brain:
     def forget(self):
         self.cache, self.seen = make_prompt_cache(self.model), []
 
-    def reply(self, messages, setup, seed):
-        ids = self.tok.apply_chat_template(messages, tools=TOOLS, add_generation_prompt=True,
-                                           enable_thinking=setup.think)
+    def reply(self, messages, setup, seed, step=0):
+        think = setup.thinks(step)
+        ids = self.tok.apply_chat_template(messages, tools=setup.tools, add_generation_prompt=True,
+                                           enable_thinking=think)
         kept = 0
         if setup.keep_cache and can_trim_prompt_cache(self.cache):
             kept = min(shared_prefix(self.seen, ids), len(ids) - 1)
@@ -95,7 +113,7 @@ class Brain:
         else:
             self.forget()
         mx.random.seed(seed)
-        sampler = make_sampler(temp=0.6, top_p=0.95) if setup.think else make_sampler(temp=0.7, top_p=0.8)
+        sampler = make_sampler(temp=0.6, top_p=0.95) if think else make_sampler(temp=0.7, top_p=0.8)
         start, first, out, text = self.meter.read(), None, [], ""
         for part in stream_generate(self.model, self.tok, ids[kept:], max_tokens=MAX_TOKENS,
                                     sampler=sampler, prompt_cache=self.cache):
@@ -166,10 +184,10 @@ def code_person(brain, book, person, setup, seed=7, run_id="local"):
             for step in range(MAX_CALLS):
                 with sentry_sdk.start_span(name=f"chat {MODEL}", attributes={
                         **common, "sentry.op": "gen_ai.chat", "gen_ai.operation.name": "chat",
-                        "gen_ai.provider.name": "mlx", "gen_ai.request.model": MODEL, "step": step,
+                        "gen_ai.provider.name": "mlx", "gen_ai.request.model": MODEL, "step": step, "reasoning": setup.thinks(step),
                         "gen_ai.input.messages": message(messages[-1]["role"], messages[-1]["content"]),
                         "gen_ai.system_instructions": SYSTEM}) as span:
-                    r = brain.reply(messages, setup, seed + step)
+                    r = brain.reply(messages, setup, seed + step, step)
                     calls.append(r)
                     span.set_attributes({
                         "gen_ai.response.model": MODEL, "gen_ai.output.messages": message("assistant", r.text),

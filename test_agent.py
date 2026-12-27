@@ -48,6 +48,17 @@ class ToolRules(unittest.TestCase):
         self.assertEqual(t.run("fly", {})[1], "UnknownTool")
 
 
+class Setups(unittest.TestCase):
+    def test_reasoning_can_be_limited_to_the_first_call(self):
+        self.assertEqual([SETUPS["once"].thinks(i) for i in range(3)], [True, False, False])
+        self.assertEqual([SETUPS["v1"].thinks(i) for i in range(2)], [True, True])
+        self.assertFalse(SETUPS["name"].thinks(0))
+
+    def test_only_the_named_search_asks_for_a_job_name(self):
+        self.assertNotEqual(SETUPS["name"].tools[0], SETUPS["v1"].tools[0])
+        self.assertEqual(SETUPS["name"].tools[1:], SETUPS["v1"].tools[1:])
+
+
 class Parts(unittest.TestCase):
     def test_parse_call(self):
         self.assertEqual(parse_call('x <tool_call>\n{"name": "read_code", "arguments": {"code": "1"}}\n</tool_call>'),
