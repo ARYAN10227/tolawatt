@@ -1,0 +1,5 @@
+setup      right    mWh  vs v1   read  write  tok in  vs v1  reused tok out   secs calls  errs
+v1         8/10    86.0    +0%   51.0   35.0    6748    +0%       0    1073   79.6   3.1   0.6
+once       8/10    23.6   -73%    4.1   19.5    1833   -73%    1175     629   30.5   2.3   0.1
+name       6/10     8.2   -90%    3.9    4.3    1045   -85%     424     113    7.8   2.0   0.0
+chosen by the rule: once
