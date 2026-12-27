@@ -1,6 +1,6 @@
 """Draw two traced runs side by side, at real speed, from the spans that go to Sentry.
 
-    python replay.py <person> <setup> <setup> [run_id]     # writes demo/replay.html
+    python replay.py <person> <setup> <setup> [run_id]     # writes demo/replay-<person>.html
 """
 import json
 import pathlib
@@ -56,7 +56,7 @@ def main(person, left, right, run_id=None):
     found = list(spans())
     runs = [one_run(found, person, s, run_id) for s in (left, right)]
     page = (HERE / "demo" / "template.html").read_text()
-    out = HERE / "demo" / "replay.html"
+    out = HERE / "demo" / f"replay-{person}.html"
     out.write_text(page.replace("/*RUNS*/[]", json.dumps(runs).replace("</", "<\\/")))
     print(out, [(r["setup"], r["saved"], round(r["mwh"], 1), round(r["seconds"], 1)) for r in runs])
 
