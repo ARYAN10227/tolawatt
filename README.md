@@ -27,7 +27,7 @@ A tola is a hamlet, and an old Indian unit of weight.
 ## How it works
 
 ```
-spoken answer -> model call -> search_codes / read_code -> model call -> save_answer
+their words -> model call -> search_codes / read_code -> model call -> save_answer
                      |                |                        |
                      +---- one Sentry span each, with energy.mwh ----> outbox/ (files)
                                                                           |
@@ -63,6 +63,7 @@ echo 'SENTRY_DSN=your-dsn' > .env
 
 ## Limits
 
+- The answers go in as typed text. There is no speech recognition.
 - One laptop, one small model, 34 short English answers. They were written for this test with AI help and are not from real villagers. The expected codes come from the ILO's own example occupations.
 - `energy.mwh` is the chip, not the screen or the rest of the laptop. The GPU counter covers the whole Mac, and the Mac was in light use during the runs.
 - **People per charge is a rough estimate.** On 8 people, with the laptop plugged in and drawing about 20 W in total, v1 used about 0.61 Wh per person and the final version 0.18. On my worn 46 Wh battery that is about 75 people per charge against 250, if the laptop did nothing else. I have not run it down to empty to check.

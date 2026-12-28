@@ -1,4 +1,4 @@
-"""A field surveyor's agent: one spoken answer in, one ISCO-08 occupation code out.
+"""A field surveyor's agent: one answer in everyday words in, one ISCO-08 occupation code out.
 
 Qwen3-4B runs on the laptop itself. Every model call and tool call is a Sentry span
 that carries its tokens, its seconds and the battery energy it used.
