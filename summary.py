@@ -17,8 +17,18 @@ def summarise(rows):
     return table
 
 
+def load(paths):
+    """A redone run replaces the first one with the same seed, person and setup."""
+    rows = [json.loads(line) for path in paths for line in open(path)]
+    seed = lambda r: r["run_id"].rsplit("-", 1)[1]
+    first = {(seed(r), r["person"], r["setup"]): r["run_id"] for r in rows if not r["run_id"].startswith("redo-")}
+    redone = {(seed(r), r["person"], r["setup"]): r for r in rows if r["run_id"].startswith("redo-")}
+    return [r if (k := (seed(r), r["person"], r["setup"])) not in redone else {**redone[k], "run_id": first[k]}
+            for r in rows if not r["run_id"].startswith("redo-")]
+
+
 def main():
-    rows = [json.loads(line) for path in sys.argv[1:] for line in open(path)]
+    rows = load(sys.argv[1:])
     done = defaultdict(set)
     for r in rows:
         done[(r["run_id"], r["person"])].add(r["setup"])

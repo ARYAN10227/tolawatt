@@ -31,11 +31,13 @@ def main():
     p.add_argument("setups", nargs="+", choices=list(SETUPS))
     p.add_argument("--seed", type=int, default=7)
     p.add_argument("--limit", type=int)
+    p.add_argument("--redo", nargs="+", help="only these people; their rows replace the first ones in the tables")
     a = p.parse_args()
     people = json.loads((HERE / "answers.json").read_text())[a.group][: a.limit]
+    people = [x for x in people if not a.redo or x["id"] in a.redo]
     start_tracing()
     brain, book = Brain(), CodeBook()
-    run_id = f"{a.group}-{time.strftime('%d%H%M')}-s{a.seed}"
+    run_id = f"{'redo-' if a.redo else ''}{a.group}-{time.strftime('%d%H%M')}-s{a.seed}"
     out = HERE / "results" / f"{run_id}.jsonl"
     out.parent.mkdir(exist_ok=True)
     brain.reply([{"role": "user", "content": "hi"}], SETUPS["nothink"], 0)  # first call loads the weights

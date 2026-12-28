@@ -29,6 +29,8 @@ def runs(group):
 
 def main(group, *setups):
     found = list(runs(group))
+    redone = {(r["run"].rsplit("-", 1)[1], r["person"]): r["run"] for r in runs("redo-" + group)}
+    found = [r for r in found if (r["run"].rsplit("-", 1)[1], r["person"]) not in redone] + list(runs("redo-" + group))
     done = defaultdict(set)
     for r in found:
         done[r["run"], r["person"]].add(r["setup"])
