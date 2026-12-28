@@ -46,7 +46,7 @@ spoken answer -> model call -> search_codes / read_code -> model call -> save_an
 | `laptop_power.py` | whole-laptop power during a run |
 | `replay.py` | draws two traced runs side by side at real speed |
 | `PREDICTIONS.md` | my guesses and the rule for picking the final version, committed before those runs |
-| `results/` | every run, one line per person |
+| `results/` | every run, one line per person. `held_out-shown.jsonl` says whether the search ever showed the right code |
 
 ## Run it
 

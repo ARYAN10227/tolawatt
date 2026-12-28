@@ -1,13 +1,15 @@
 """Why were the wrong answers wrong? Reads the stored spans, not the results files.
 
     python report.py held_out v1 once
+    python report.py held_out save        # writes results/held_out-shown.jsonl
 """
+import json
 import re
 import statistics as st
 import sys
 from collections import defaultdict
 
-from replay import spans
+from replay import HERE, spans
 
 
 def runs(group):
@@ -27,7 +29,17 @@ def runs(group):
                    "errors": [s["a"]["error.type"] for s in t if s["a"].get("error.type")]}
 
 
+def save(group):
+    """Keep the answer without the traces, which are not in the repository."""
+    out = HERE / "results" / f"{group}-shown.jsonl"
+    rows = [r for r in runs(group)] + [r for r in runs("redo-" + group)]
+    out.write_text("".join(json.dumps(r) + "\n" for r in sorted(rows, key=lambda r: (r["run"], r["person"], r["setup"]))))
+    print(out)
+
+
 def main(group, *setups):
+    if setups == ("save",):
+        return save(group)
     found = list(runs(group))
     redone = {(r["run"].rsplit("-", 1)[1], r["person"]): r["run"] for r in runs("redo-" + group)}
     found = [r for r in found if (r["run"].rsplit("-", 1)[1], r["person"]) not in redone] + list(runs("redo-" + group))
