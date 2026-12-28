@@ -2,6 +2,7 @@
 
 **An offline agent that finds a person's official job code, with the battery cost of every step in its Sentry trace.**
 
+[![Watch the demo](docs/video.jpg)](https://www.youtube.com/watch?v=GzKyPHsAH3A)
 
 A survey worker is in a village with no power and no signal. People say what they do in their own words: "I sit by the highway and fix punctures." The survey needs one of 436 official job codes (ISCO-08). Tolawatt finds it with Qwen3-4B running on the laptop, and records how many milliwatt-hours each model call and tool call used.
 
